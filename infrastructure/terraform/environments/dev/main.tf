@@ -15,6 +15,7 @@ terraform {
     key            = "dev/terraform.tfstate"
     region         = "us-east-1"
     encrypt        = true
+    profile        = "wcits"  # AWS CLI profile for backend access
     # DynamoDB table for state locking
     # dynamodb_table = "qloudx-terraform-locks"
     use_lockfile   = true 
@@ -22,7 +23,8 @@ terraform {
 }
 
 provider "aws" {
-  region = var.aws_region
+  region  = var.aws_region
+  profile = var.aws_profile
 
   default_tags {
     tags = {

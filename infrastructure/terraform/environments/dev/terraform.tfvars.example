@@ -1,6 +1,7 @@
 # AWS Configuration
 aws_region     = "us-east-1"
 aws_account_id = "565393035923"  # Replace with your AWS account ID
+aws_profile    = "wcits"         # Replace with your AWS CLI profile name
 
 # Copy this file to terraform.tfvars and update with your values
 # terraform.tfvars is gitignored for security

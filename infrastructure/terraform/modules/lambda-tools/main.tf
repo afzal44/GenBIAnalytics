@@ -6,6 +6,10 @@ terraform {
       source  = "hashicorp/aws"
       version = "~> 5.0"
     }
+    archive = {
+      source  = "hashicorp/archive"
+      version = "~> 2.4"
+    }
   }
 }
 
@@ -92,13 +96,19 @@ resource "aws_iam_role_policy" "lambda_permissions" {
   })
 }
 
-# Lambda Function: Get Schema
+# Auto-package Lambda: Get Schema
+data "archive_file" "get_schema" {
+  type        = "zip"
+  source_file = "${path.module}/../../../../backend/agentcore/tools/schema_tools/get_schema.py"
+  output_path = "${path.module}/../../../../backend/agentcore/tools/schema_tools/get_schema.zip"
+}
+
 resource "aws_lambda_function" "get_schema" {
-  filename         = "${path.module}/../../../../backend/agentcore/tools/schema_tools/get_schema.zip"
+  filename         = data.archive_file.get_schema.output_path
   function_name    = "${var.project_name}-get-schema-${var.environment}"
   role            = aws_iam_role.lambda_tools.arn
   handler         = "get_schema.lambda_handler"
-  source_code_hash = fileexists("${path.module}/../../../../backend/agentcore/tools/schema_tools/get_schema.zip") ? filebase64sha256("${path.module}/../../../../backend/agentcore/tools/schema_tools/get_schema.zip") : ""
+  source_code_hash = data.archive_file.get_schema.output_base64sha256
   runtime         = "python3.11"
   timeout         = 30
   memory_size     = 512
@@ -114,13 +124,19 @@ resource "aws_lambda_function" "get_schema" {
   tags = var.tags
 }
 
-# Lambda Function: Execute Athena
+# Auto-package Lambda: Execute Athena
+data "archive_file" "execute_athena" {
+  type        = "zip"
+  source_file = "${path.module}/../../../../backend/agentcore/tools/query_tools/execute_athena.py"
+  output_path = "${path.module}/../../../../backend/agentcore/tools/query_tools/execute_athena.zip"
+}
+
 resource "aws_lambda_function" "execute_athena" {
-  filename         = "${path.module}/../../../../backend/agentcore/tools/query_tools/execute_athena.zip"
+  filename         = data.archive_file.execute_athena.output_path
   function_name    = "${var.project_name}-execute-athena-${var.environment}"
   role            = aws_iam_role.lambda_tools.arn
   handler         = "execute_athena.lambda_handler"
-  source_code_hash = fileexists("${path.module}/../../../../backend/agentcore/tools/query_tools/execute_athena.zip") ? filebase64sha256("${path.module}/../../../../backend/agentcore/tools/query_tools/execute_athena.zip") : ""
+  source_code_hash = data.archive_file.execute_athena.output_base64sha256
   runtime         = "python3.11"
   timeout         = 300
   memory_size     = 1024
@@ -137,13 +153,19 @@ resource "aws_lambda_function" "execute_athena" {
   tags = var.tags
 }
 
-# Lambda Function: Validate SQL
+# Auto-package Lambda: Validate SQL
+data "archive_file" "validate_sql" {
+  type        = "zip"
+  source_file = "${path.module}/../../../../backend/agentcore/tools/query_tools/validate_sql.py"
+  output_path = "${path.module}/../../../../backend/agentcore/tools/query_tools/validate_sql.zip"
+}
+
 resource "aws_lambda_function" "validate_sql" {
-  filename         = "${path.module}/../../../../backend/agentcore/tools/query_tools/validate_sql.zip"
+  filename         = data.archive_file.validate_sql.output_path
   function_name    = "${var.project_name}-validate-sql-${var.environment}"
   role            = aws_iam_role.lambda_tools.arn
   handler         = "validate_sql.lambda_handler"
-  source_code_hash = fileexists("${path.module}/../../../../backend/agentcore/tools/query_tools/validate_sql.zip") ? filebase64sha256("${path.module}/../../../../backend/agentcore/tools/query_tools/validate_sql.zip") : ""
+  source_code_hash = data.archive_file.validate_sql.output_base64sha256
   runtime         = "python3.11"
   timeout         = 30
   memory_size     = 512

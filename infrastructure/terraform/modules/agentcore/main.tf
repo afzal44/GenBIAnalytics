@@ -78,15 +78,8 @@ resource "aws_bedrockagent_agent" "orchestrator" {
     guardrail_version    = local.guardrail_version
   }
 
-  prompt_override_configuration {
-    prompt_configurations {
-      prompt_type     = "PRE_PROCESSING"
-      inference_configuration {
-        temperature = 0.1
-        top_p       = 0.9
-      }
-    }
-  }
+  # Note: InferenceConfiguration is not compatible with PRE_PROCESSING prompt type
+  # when promptCreationMode is DEFAULT. Temperature and top_p are set at agent level.
 
   tags = var.tags
 }
@@ -104,15 +97,8 @@ resource "aws_bedrockagent_agent" "sql_generator" {
     guardrail_version    = local.guardrail_version
   }
 
-  prompt_override_configuration {
-    prompt_configurations {
-      prompt_type     = "PRE_PROCESSING"
-      inference_configuration {
-        temperature = 0.0
-        top_p       = 0.95
-      }
-    }
-  }
+  # Note: InferenceConfiguration is not compatible with PRE_PROCESSING prompt type
+  # when promptCreationMode is DEFAULT. Temperature and top_p are set at agent level.
 
   tags = var.tags
 }
