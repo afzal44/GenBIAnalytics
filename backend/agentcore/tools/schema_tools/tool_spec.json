@@ -1,0 +1,45 @@
+{
+  "toolSpec": {
+    "name": "get_schema",
+    "description": "Retrieves database schema and metadata including column types, descriptions, sample values, and business context. Use this before generating SQL queries.",
+    "inputSchema": {
+      "json": {
+        "type": "object",
+        "properties": {
+          "tenant_id": {
+            "type": "string",
+            "description": "Tenant identifier for multi-tenant isolation"
+          },
+          "database": {
+            "type": "string",
+            "description": "Database name (default: qloudx_analytics)"
+          },
+          "tables": {
+            "oneOf": [
+              {
+                "type": "string",
+                "enum": ["all"]
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ],
+            "description": "List of table names or 'all' for all tables"
+          }
+        },
+        "required": ["tenant_id"]
+      }
+    }
+  },
+  "lambdaConfig": {
+    "functionName": "qloudx-get-schema-tool",
+    "runtime": "python3.11",
+    "handler": "get_schema.lambda_handler",
+    "timeout": 30,
+    "memorySize": 512,
+    "architecture": "arm64"
+  }
+}

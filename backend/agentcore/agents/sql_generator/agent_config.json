@@ -1,0 +1,62 @@
+{
+  "agentName": "QloudX-SQL-Generator",
+  "agentVersion": "1.0.0",
+  "modelId": "anthropic.claude-3-7-sonnet-20250219-v1:0",
+  "description": "Advanced SQL generation agent with schema understanding and query optimization",
+  "instruction": "You are an expert SQL generation agent. Create accurate, optimized SQL queries from natural language. Validate syntax and optimize for Athena execution.",
+  "sessionConfig": {
+    "maxDuration": 28800,
+    "idleTimeout": 900
+  },
+  "inferenceConfig": {
+    "temperature": 0,
+    "topP": 0.95,
+    "maxTokens": 4096
+  },
+  "memoryConfig": {
+    "enableShortTermMemory": true,
+    "enableLongTermMemory": true,
+    "namespace": "/sql_generator/{tenant_id}/{user_id}"
+  },
+  "guardrailConfig": {
+    "enableInputGuardrails": true,
+    "enableOutputGuardrails": true,
+    "guardrailId": "qloudx-sql-filter"
+  },
+  "tools": [
+    {
+      "toolName": "search_semantic_schema",
+      "toolDescription": "Search schema using natural language to find relevant tables, columns, and relationships"
+    },
+    {
+      "toolName": "classify_query_pattern",
+      "toolDescription": "Classify query into pattern type (TOP_N, AGGREGATION, TREND, COMPARISON, FILTER)"
+    },
+    {
+      "toolName": "get_query_examples",
+      "toolDescription": "Get similar query examples based on pattern type"
+    },
+    {
+      "toolName": "validate_sql",
+      "toolDescription": "Validate SQL syntax using Athena EXPLAIN"
+    },
+    {
+      "toolName": "execute_query",
+      "toolDescription": "Execute validated SQL query on Athena"
+    },
+    {
+      "toolName": "refine_sql",
+      "toolDescription": "Refine SQL based on validation errors"
+    }
+  ],
+  "examples": [
+    {
+      "input": "Show me total sales by region last quarter",
+      "output": "SELECT region, SUM(revenue) as total_sales FROM sales WHERE year = 2025 AND quarter = 3 GROUP BY region ORDER BY total_sales DESC"
+    },
+    {
+      "input": "Top 10 customers by revenue",
+      "output": "SELECT customer_id, customer_name, SUM(order_total) as total_revenue FROM orders JOIN customers USING (customer_id) GROUP BY customer_id, customer_name ORDER BY total_revenue DESC LIMIT 10"
+    }
+  ]
+}

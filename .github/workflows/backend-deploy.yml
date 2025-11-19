@@ -1,0 +1,80 @@
+name: Deploy Backend Lambda Tools
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'backend/agentcore/tools/**'
+      - '.github/workflows/backend-deploy.yml'
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Environment to deploy'
+        required: true
+        type: choice
+        options:
+          - dev
+          - staging
+          - prod
+
+env:
+  AWS_REGION: us-east-1
+  PYTHON_VERSION: '3.11'
+
+jobs:
+  build-and-deploy:
+    name: Build and Deploy Lambda Tools
+    runs-on: ubuntu-latest
+    environment: ${{ github.event.inputs.environment || 'dev' }}
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Install dependencies
+        run: |
+          pip install boto3 -t backend/agentcore/tools/schema_tools/
+          pip install boto3 -t backend/agentcore/tools/query_tools/
+
+      - name: Package Lambda functions
+        run: |
+          cd backend/agentcore/tools/schema_tools
+          zip -r get_schema.zip get_schema.py
+          
+          cd ../query_tools
+          zip -r execute_athena.zip execute_athena.py
+          zip -r validate_sql.zip validate_sql.py
+
+      - name: Deploy Lambda functions
+        run: |
+          ENV=${{ github.event.inputs.environment || 'dev' }}
+          
+          aws lambda update-function-code \
+            --function-name qloudx-analytics-get-schema-${ENV} \
+            --zip-file fileb://backend/agentcore/tools/schema_tools/get_schema.zip
+          
+          aws lambda update-function-code \
+            --function-name qloudx-analytics-execute-athena-${ENV} \
+            --zip-file fileb://backend/agentcore/tools/query_tools/execute_athena.zip
+          
+          aws lambda update-function-code \
+            --function-name qloudx-analytics-validate-sql-${ENV} \
+            --zip-file fileb://backend/agentcore/tools/query_tools/validate_sql.zip
+
+      - name: Run tests
+        run: |
+          cd backend/tests
+          python -m pytest -v

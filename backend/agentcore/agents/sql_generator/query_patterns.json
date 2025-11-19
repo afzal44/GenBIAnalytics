@@ -1,0 +1,104 @@
+{
+  "patterns": {
+    "top_n": {
+      "keywords": ["top", "best", "highest", "lowest", "rank"],
+      "template": "SELECT {columns} FROM {table} ORDER BY {metric} DESC LIMIT {n}",
+      "examples": [
+        {
+          "nl": "top 10 customers by revenue",
+          "sql": "SELECT c.customer_name, SUM(o.total_amount) as revenue FROM customers c JOIN orders o ON c.customer_id = o.customer_id GROUP BY c.customer_id, c.customer_name ORDER BY revenue DESC LIMIT 10"
+        },
+        {
+          "nl": "best selling products",
+          "sql": "SELECT p.product_name, COUNT(oi.order_id) as units_sold FROM products p JOIN order_items oi ON p.product_id = oi.product_id GROUP BY p.product_id, p.product_name ORDER BY units_sold DESC LIMIT 20"
+        }
+      ]
+    },
+    "aggregation": {
+      "keywords": ["total", "sum", "count", "average", "by"],
+      "template": "SELECT {dimension}, {aggregation}({metric}) FROM {table} GROUP BY {dimension}",
+      "examples": [
+        {
+          "nl": "total sales by month",
+          "sql": "SELECT DATE_TRUNC('month', order_date) as month, SUM(total_amount) as total_sales FROM orders GROUP BY DATE_TRUNC('month', order_date) ORDER BY month"
+        },
+        {
+          "nl": "average order value by customer",
+          "sql": "SELECT c.customer_name, AVG(o.total_amount) as avg_order_value FROM customers c JOIN orders o ON c.customer_id = o.customer_id GROUP BY c.customer_id, c.customer_name ORDER BY avg_order_value DESC"
+        }
+      ]
+    },
+    "trend": {
+      "keywords": ["trend", "over time", "monthly", "yearly", "growth"],
+      "template": "SELECT {time_dimension}, {metric} FROM {table} GROUP BY {time_dimension} ORDER BY {time_dimension}",
+      "examples": [
+        {
+          "nl": "revenue trend over last 12 months",
+          "sql": "SELECT DATE_TRUNC('month', order_date) as month, SUM(total_amount) as revenue FROM orders WHERE order_date >= CURRENT_DATE - INTERVAL '12 months' GROUP BY DATE_TRUNC('month', order_date) ORDER BY month"
+        },
+        {
+          "nl": "customer growth by quarter",
+          "sql": "SELECT DATE_TRUNC('quarter', created_date) as quarter, COUNT(*) as new_customers FROM customers GROUP BY DATE_TRUNC('quarter', created_date) ORDER BY quarter"
+        }
+      ]
+    },
+    "comparison": {
+      "keywords": ["compare", "comparison", "across", "between", "vs"],
+      "template": "SELECT {dimensions}, {metric} FROM {table} GROUP BY {dimensions}",
+      "examples": [
+        {
+          "nl": "compare sales across regions",
+          "sql": "SELECT region, SUM(total_amount) as total_sales FROM orders GROUP BY region ORDER BY total_sales DESC"
+        },
+        {
+          "nl": "revenue by product category",
+          "sql": "SELECT p.category, SUM(oi.quantity * oi.unit_price) as revenue FROM products p JOIN order_items oi ON p.product_id = oi.product_id GROUP BY p.category ORDER BY revenue DESC"
+        }
+      ]
+    },
+    "filter": {
+      "keywords": ["where", "from", "in", "with", "find", "show"],
+      "template": "SELECT {columns} FROM {table} WHERE {condition}",
+      "examples": [
+        {
+          "nl": "customers from New York",
+          "sql": "SELECT * FROM customers WHERE city = 'New York'"
+        },
+        {
+          "nl": "orders above $1000",
+          "sql": "SELECT * FROM orders WHERE total_amount > 1000 ORDER BY order_date DESC"
+        },
+        {
+          "nl": "customers who haven't ordered in 6 months",
+          "sql": "SELECT c.* FROM customers c LEFT JOIN orders o ON c.customer_id = o.customer_id AND o.order_date >= CURRENT_DATE - INTERVAL '6 months' WHERE o.customer_id IS NULL"
+        }
+      ]
+    },
+    "join": {
+      "keywords": ["with", "and", "including", "along with"],
+      "template": "SELECT {columns} FROM {table1} JOIN {table2} ON {condition}",
+      "examples": [
+        {
+          "nl": "orders with customer details",
+          "sql": "SELECT o.order_id, o.order_date, c.customer_name, o.total_amount FROM orders o JOIN customers c ON o.customer_id = c.customer_id ORDER BY o.order_date DESC LIMIT 100"
+        },
+        {
+          "nl": "products with their categories and suppliers",
+          "sql": "SELECT p.product_name, c.category_name, s.supplier_name FROM products p JOIN categories c ON p.category_id = c.category_id JOIN suppliers s ON p.supplier_id = s.supplier_id"
+        }
+      ]
+    }
+  },
+  "sql_rules": [
+    "Use ONLY tables and columns from the provided schema",
+    "Follow Athena/Presto SQL syntax",
+    "Use proper JOINs based on foreign key relationships",
+    "Apply partition pruning with year/month/day columns",
+    "Use table aliases for readability",
+    "Include LIMIT for large result sets",
+    "Handle NULL values with COALESCE or IS NULL",
+    "Use DATE_TRUNC for time-based grouping",
+    "Apply proper ORDER BY for meaningful results",
+    "Use aggregate functions with GROUP BY"
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "toolSpec": {
+    "name": "execute_athena",
+    "description": "Executes validated SQL query on Amazon Athena. Returns results with cost and performance metrics. Use after SQL validation.",
+    "inputSchema": {
+      "json": {
+        "type": "object",
+        "properties": {
+          "tenant_id": {
+            "type": "string",
+            "description": "Tenant identifier for isolation and cost tracking"
+          },
+          "user_id": {
+            "type": "string",
+            "description": "User identifier for audit logging"
+          },
+          "sql": {
+            "type": "string",
+            "description": "Valid SQL query to execute"
+          },
+          "database": {
+            "type": "string",
+            "description": "Database name (default: qloudx_analytics)"
+          },
+          "workgroup": {
+            "type": "string",
+            "description": "Athena workgroup (default: shared-workgroup)"
+          },
+          "max_results": {
+            "type": "integer",
+            "description": "Maximum rows to return (default: 1000)",
+            "minimum": 1,
+            "maximum": 10000
+          }
+        },
+        "required": ["tenant_id", "sql"]
+      }
+    }
+  },
+  "lambdaConfig": {
+    "functionName": "qloudx-execute-athena-tool",
+    "runtime": "python3.11",
+    "handler": "execute_athena.lambda_handler",
+    "timeout": 300,
+    "memorySize": 1024,
+    "architecture": "arm64"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "agentName": "QloudX-Orchestrator",
+  "agentVersion": "1.0.0",
+  "modelId": "anthropic.claude-3-5-haiku-20241022-v1:0",
+  "description": "Fast routing and orchestration agent for query classification and tool selection",
+  "instruction": "You are a query orchestration agent. Classify user questions, route to appropriate tools, and format responses. Be concise and efficient.",
+  "sessionConfig": {
+    "maxDuration": 28800,
+    "idleTimeout": 600
+  },
+  "inferenceConfig": {
+    "temperature": 0.1,
+    "topP": 0.9,
+    "maxTokens": 2048
+  },
+  "memoryConfig": {
+    "enableShortTermMemory": true,
+    "enableLongTermMemory": true,
+    "namespace": "/orchestrator/{tenant_id}/{user_id}"
+  },
+  "guardrailConfig": {
+    "enableInputGuardrails": true,
+    "enableOutputGuardrails": true,
+    "guardrailId": "qloudx-content-filter"
+  },
+  "tools": [
+    {
+      "toolName": "classify_domain",
+      "toolDescription": "Classify query domain (sales, marketing, finance, operations)"
+    },
+    {
+      "toolName": "get_schema",
+      "toolDescription": "Retrieve database schema and metadata"
+    },
+    {
+      "toolName": "route_to_sql_agent",
+      "toolDescription": "Route complex SQL generation to specialized agent"
+    },
+    {
+      "toolName": "format_response",
+      "toolDescription": "Format final response with results and visualizations"
+    }
+  ]
+}

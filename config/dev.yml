@@ -1,0 +1,62 @@
+# Development Environment Configuration
+
+environment: dev
+aws_region: us-east-1
+
+# AgentCore Configuration
+agentcore:
+  orchestrator:
+    model_id: anthropic.claude-3-5-haiku-20241022-v1:0
+    temperature: 0.1
+    max_tokens: 2048
+  sql_generator:
+    model_id: anthropic.claude-3-7-sonnet-20250219-v1:0
+    temperature: 0.0
+    max_tokens: 4096
+
+# Storage Configuration
+storage:
+  data_lake_bucket: qloudx-analytics-data-lake-dev
+  results_bucket: qloudx-analytics-results-dev
+  glue_database: qloudx_analytics_dev
+  athena_workgroup: shared-workgroup-dev
+
+# Multi-Tenant Configuration
+tenants:
+  default_tier: starter
+  default_isolation: pool
+  quotas:
+    starter:
+      max_queries_per_day: 100
+      max_data_scan_gb: 10
+      max_users: 5
+    business:
+      max_queries_per_day: 1000
+      max_data_scan_gb: 100
+      max_users: 25
+    enterprise:
+      max_queries_per_day: -1  # unlimited
+      max_data_scan_gb: -1
+      max_users: -1
+
+# Cache Configuration
+cache:
+  semantic_cache_enabled: true
+  cache_ttl_seconds: 3600
+  max_cache_size_mb: 1024
+
+# Observability
+logging:
+  level: INFO
+  structured: true
+  
+monitoring:
+  cloudwatch_enabled: true
+  xray_enabled: true
+  metrics_namespace: QloudX/Analytics/Dev
+
+# Security
+security:
+  mfa_required: false
+  session_timeout_minutes: 60
+  max_login_attempts: 5
