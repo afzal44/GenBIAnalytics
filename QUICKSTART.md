@@ -307,3 +307,38 @@ You now have a fully functional serverless GenBI platform running on AWS!
 - ✅ Scale to millions of queries
 
 **Cost during preview:** ~$20-50/month (AgentCore FREE until Sept 2025)
+
+# usefule Commands
+# Show all resources currently managed by Terraform
+terraform state list
+
+# Show detailed info about all resources
+terraform show
+
+# Show detailed info about a specific resource
+terraform state show <resource_address>
+
+# Example:
+terraform state show aws_s3_bucket.data_lake
+
+# Get outputs from current deployment
+terraform output
+
+# Get specific output value
+terraform output <output_name>
+# Destroy Commands:
+# Preview what will be destroyed (dry run)
+terraform plan -destroy
+
+# Destroy everything
+terraform destroy
+
+# Auto-approve without confirmation (use carefully!)
+terraform destroy -auto-approve
+
+# Destroy specific resource only
+terraform destroy -target=aws_s3_bucket.data_lake
+
+# Destroy multiple specific resources
+terraform destroy -target=aws_s3_bucket.data_lake -target=aws_dynamodb_table.metadata_cache
+
